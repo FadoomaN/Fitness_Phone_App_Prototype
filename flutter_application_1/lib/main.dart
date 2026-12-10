@@ -1,16 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import './visuals/mainMenu.dart';
+
 
 void main() {
-  runApp(const MainApp());
-}
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+ print("App Starting");
 
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+    runApp(MaterialApp(
+        title: 'Workout App',
+        theme: ThemeData(
+            primarySwatch: Colors.blue,
+        ),
+        home: MainMenu(),
+        ));
+ 
 }
