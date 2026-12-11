@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'customWidgets/custom_widgets.dart';
-import '../logic/visualController.dart';
+import '../customWidgets/custom_widgets.dart';
+import '../../logic/globalVisualLogic.dart';
 
 
 

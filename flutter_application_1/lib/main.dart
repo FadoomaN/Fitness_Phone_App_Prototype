@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import './visuals/mainMenu.dart';
+import 'visuals/mainMenuVisuals/mainMenu.dart';
+import 'logic/food/nutritionLogic.dart';
+imp
 
 
-void main() {
+void main() async {
 
  print("App Starting");
 
+/*
     runApp(MaterialApp(
         title: 'Workout App',
         theme: ThemeData(
@@ -13,5 +16,7 @@ void main() {
         ),
         home: MainMenu(),
         ));
- 
+ */
+
+  await nutritioLogic().fetchData();
 }

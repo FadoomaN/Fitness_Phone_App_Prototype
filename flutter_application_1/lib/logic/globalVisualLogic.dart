@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../visuals/customWidgets/custom_widgets.dart';
 import '../visuals/settingsVisuals/settingsMenu.dart';
 
 
