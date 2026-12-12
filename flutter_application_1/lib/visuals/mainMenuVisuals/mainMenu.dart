@@ -1,136 +1,168 @@
+
 import 'package:material_ui/material_ui.dart';
-import '../customWidgets/custom_widgets.dart';
 import '../../logic/globalVisualLogic.dart';
-
-
+import '../customWidgets/animations/animatedButton.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
 
+  static const Color background = Color(0xFFF7F5F2);
+
+  static const String imagePath =
+      'lib/assets/images/mainMenu/';
+
   @override
   Widget build(BuildContext context) {
-    // App colors
-    const background = Color(0xFF17191F);
-    const cardColor = Color(0xFF292D36);
-
-    const orange = Color(0xFFEF9D38);
-    const blue = Color(0xFF5C95E8);
-    const red = Color(0xFFD95343);
-
-
-    // Menu buttons
-    final training = CustomButton(
-      text: 'Training',
-      icon: Icons.fitness_center,
-      backgroundColor: cardColor,
-      iconColor: orange,
-      onPressed: VisualController.trainingButtonPressed,
-    );
-
-    final nutrition = CustomButton(
-      text: 'Nutrition',
-      icon: Icons.restaurant,
-      backgroundColor: cardColor,
-      iconColor: blue,
-      onPressed: VisualController.nutritionButtonPressed,
-    );
-
-    final progress = CustomButton(
-      text: 'Progress',
-      icon: Icons.trending_up,
-      backgroundColor: cardColor,
-      iconColor: red,
-      onPressed: VisualController.progressButtonPressed,
-    );
-
-    final gallery = CustomButton(
-      text: 'Gallery',
-      icon: Icons.photo_library_outlined,
-      backgroundColor: cardColor,
-      iconColor: Colors.white,
-      onPressed: VisualController.galleryButtonPressed,
-    );
-
-    final settings = CustomButton(
-      text: 'Settings',
-      icon: Icons.settings_outlined,
-      backgroundColor: cardColor,
-      onPressed: () {
-        VisualController.settingsButtonPressed(context);
-      },
-    );
-
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: Color(0xD7DCE2),
 
-      // Header
-      appBar: AppBar(
-        actions: [
-          CustomDropdownMenu(
-            options: ['Profile', 'Account', 'Logout'],
-            onSelected: (value) {
-              print('Selected: $value');
-            },
+      body: SafeArea(
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(
+            scrollbars: false,
           ),
-          const SizedBox(width: 12),
-        ],
-      ),
 
-      // Main content
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Welcome text
-                const Text(
-                  'Your space.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
+          child: LayoutBuilder(
+            builder: (context, limits) {
+              final isTablet = limits.maxWidth >= 600;
+
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: isTablet ? 700 : 500,
+                  ),
+
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
+
+                    child: Column(
+                      children: [
+                        // Profile dropdown
+                        Align(
+                          alignment: Alignment.centerRight,
+
+                          child: PopupMenuButton<String>(
+                            tooltip: 'Account',
+                            color: Colors.white,
+                            offset: const Offset(0, 60),
+
+                            onSelected: (choice) {
+                              if (choice == 'settings') {
+                                globalVisualController
+                                    .settingsButtonPressed(context);
+                              }
+
+                              if (choice == 'profile') {
+                                debugPrint('Profile pressed');
+                              }
+                            },
+
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                value: 'profile',
+                                child: Text('My Profile'),
+                              ),
+
+                              PopupMenuItem(
+                                value: 'settings',
+                                child: Text('Settings'),
+                              ),
+                            ],
+
+                            child: Container(
+                              width: 58,
+                              height: 58,
+
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF0EAE3),
+                                shape: BoxShape.circle,
+
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    blurRadius: 12,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+
+                              child: const Icon(
+                                Icons.person,
+                                size: 33,
+                                color: Color(0xFF626262),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // Daily motivation
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+
+                          child: AspectRatio(
+                            aspectRatio: isTablet ? 1.5 : 1.05,
+
+                            child: Image.asset(
+                              '${imagePath}temporary_motivation.png',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Animated menu buttons
+                        GridView.count(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 1,
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          physics:
+                              const NeverScrollableScrollPhysics(),
+
+                          children: [
+                            AnimatedImageButton(
+                              name: 'training',
+                              imagePath: '${imagePath}exercise.png',
+                              onPressed: globalVisualController
+                                  .trainingButtonPressed,
+                            ),
+
+                            AnimatedImageButton(
+                              name: 'nutrition',
+                              imagePath: '${imagePath}nutrition.png',
+                              onPressed: globalVisualController
+                                  .nutritionButtonPressed,
+                            ),
+
+                            AnimatedImageButton(
+                              name: 'progress',
+                              imagePath: '${imagePath}progress.png',
+                              onPressed: globalVisualController
+                                  .progressButtonPressed,
+                            ),
+
+                            AnimatedImageButton(
+                              name: 'rewards',
+                              imagePath: '${imagePath}rewards.png',
+                              onPressed: () {
+                                debugPrint('Rewards pressed');
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-
-                const SizedBox(height: 6),
-
-                const Text(
-                  'Choose where to begin.',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 14,
-                  ),
-                ),
-
-                const SizedBox(height: 28),
-
-                // Four main buttons
-                CustomButtonGroup(
-                  layout: ButtonLayout.grid,
-                  columns: 2,
-                  spacing: 16,
-                  buttons: [
-                    training,
-                    nutrition,
-                    progress,
-                    gallery,
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Settings button
-                SizedBox(
-                  width: double.infinity,
-                  height: 68,
-                  child: settings,
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),

@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import '../visuals/settingsVisuals/settingsMenu.dart';
 
 
-final class VisualController {
+final class globalVisualController {
 
-  VisualController();
+  globalVisualController();
 
   static void trainingButtonPressed() {
     print("Training button pressed");

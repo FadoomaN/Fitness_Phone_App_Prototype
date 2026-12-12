@@ -100,15 +100,18 @@ class _CustomButtonState extends State<CustomButton> {
                   Icon(
                     widget.icon,
                     color: widget.iconColor ?? widget.textColor,
-                    size: 30,
+                    size: 24,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
                 ],
 
                 Text(
                   widget.text,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: widget.fontSize),
+                  style: TextStyle(
+                    fontSize: widget.fontSize,
+                    color: widget.textColor,
+                  ),
                 ),
               ],
             ),
