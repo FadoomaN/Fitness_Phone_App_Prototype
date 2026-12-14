@@ -1,6 +1,5 @@
 
 import 'dart:io';
-import 'package:test_api/hooks.dart';
 
 class TrainingController {
  

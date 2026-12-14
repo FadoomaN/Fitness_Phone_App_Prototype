@@ -1,6 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../../logic/globalVisualLogic.dart';
+import '../../logic/visualController.dart';
 import '../customWidgets/animations/animatedButton.dart';
 
 class MainMenu extends StatelessWidget {
@@ -131,7 +132,7 @@ class MainMenu extends StatelessWidget {
                               name: 'training',
                               imagePath: '${imagePath}exercise.png',
                               onPressed: () {
-                                globalVisualController
+                                VisualController
                                     .trainingButtonPressed(context);
                               },
                             ),

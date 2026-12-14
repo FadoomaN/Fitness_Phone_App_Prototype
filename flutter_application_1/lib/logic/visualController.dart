@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import '../visuals/customWidgets/custom_widgets.dart';
 import '../visuals/settingsVisuals/settingsMenu.dart';
 import '../visuals/workoutApp/workoutMain.dart';
+import '../visuals/nutritionApp/nutritionMain.dart';
 
 
 final class VisualController {
@@ -16,8 +16,12 @@ final class VisualController {
     );
   }
 
-  static void nutritionButtonPressed() {
+  static void nutritionButtonPressed(BuildContext context) {
     print("Nutrition button pressed");
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const NutritionMain()),
+    );
   }
 
   static void progressButtonPressed() {
