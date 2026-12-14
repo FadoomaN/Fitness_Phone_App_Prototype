@@ -1,6 +1,6 @@
-
-import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
+
+import 'menu_icon_animation.dart';
 
 class AnimatedImageButton extends StatefulWidget {
   final String name;
@@ -15,42 +15,57 @@ class AnimatedImageButton extends StatefulWidget {
   });
 
   @override
-  State<AnimatedImageButton> createState() =>
-      _AnimatedImageButtonState();
+  State<AnimatedImageButton> createState() => _AnimatedImageButtonState();
 }
 
 class _AnimatedImageButtonState extends State<AnimatedImageButton>
     with SingleTickerProviderStateMixin {
-
-  static const String animationPath =
-      'lib/assets/images/animation_images/';
+  static const String animationPath = 'lib/assets/images/animation_images/';
+  static const BorderRadius _buttonBorderRadius = BorderRadius.all(
+    Radius.circular(20),
+  );
 
   late final AnimationController _animation = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 400),
+    duration: const Duration(milliseconds: 450),
   );
 
   bool _playing = false;
+  String? _precacheKey;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _precacheAssets();
+  }
 
-    precacheImage(AssetImage(widget.imagePath), context);
+  @override
+  void didUpdateWidget(covariant AnimatedImageButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _precacheAssets();
+  }
 
-    precacheImage(
-      AssetImage('${animationPath}${widget.name}_base.png'),
-      context,
-    );
+  void _precacheAssets() {
+    final key = '${widget.name}:${widget.imagePath}';
+    if (_precacheKey == key) return;
 
-    precacheImage(
-      AssetImage('${animationPath}${widget.name}_icon.png'),
-      context,
-    );
+    _precacheKey = key;
+    for (final path in [
+      widget.imagePath,
+      '$animationPath${widget.name}_base.png',
+      '$animationPath${widget.name}_icon.png',
+    ]) {
+      precacheImage(AssetImage(path), context);
+    }
   }
 
   Future<void> _onTap() async {
     if (_playing) return;
+
+    if (MediaQuery.of(context).disableAnimations) {
+      widget.onPressed();
+      return;
+    }
 
     setState(() => _playing = true);
 
@@ -59,62 +74,13 @@ class _AnimatedImageButtonState extends State<AnimatedImageButton>
 
       if (!mounted) return;
 
-      setState(() => _playing = false);
-
       widget.onPressed();
     } finally {
       if (mounted) {
         _animation.reset();
+        setState(() => _playing = false);
       }
     }
-  }
-
-  Widget _movingIcon(double progress) {
-    final movement =
-        math.sin(math.pi * Curves.easeInOut.transform(progress));
-
-    double dy = 0;
-    double scale = 1;
-    double angle = 0;
-
-    Alignment alignment = Alignment.center;
-
-    switch (widget.name) {
-      case 'training':
-        dy = -12 * movement;
-        angle = -0.035 * movement;
-        break;
-
-      case 'nutrition':
-        scale = 1 + 0.09 * movement;
-        break;
-
-      case 'progress':
-        scale = 1 + 0.10 * movement;
-        alignment = Alignment.bottomCenter;
-        break;
-
-      case 'rewards':
-        angle = 0.055 * movement;
-        scale = 1 + 0.04 * movement;
-        break;
-    }
-
-    return Transform.translate(
-      offset: Offset(0, dy),
-      child: Transform.rotate(
-        angle: angle,
-        child: Transform.scale(
-          scale: scale,
-          alignment: alignment,
-          child: Image.asset(
-            '${animationPath}${widget.name}_icon.png',
-            fit: BoxFit.fill,
-            gaplessPlayback: true,
-          ),
-        ),
-      ),
-    );
   }
 
   @override
@@ -128,33 +94,41 @@ class _AnimatedImageButtonState extends State<AnimatedImageButton>
     return Semantics(
       button: true,
       label: widget.name,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _onTap,
-
-        child: AspectRatio(
-          aspectRatio: 1,
-
-          child: _playing
-              ? Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      '${animationPath}${widget.name}_base.png',
-                      fit: BoxFit.fill,
-                    ),
-
-                    AnimatedBuilder(
-                      animation: _animation,
-                      builder: (_, __) =>
-                          _movingIcon(_animation.value),
-                    ),
-                  ],
-                )
-              : Image.asset(
-                  widget.imagePath,
-                  fit: BoxFit.fill,
-                ),
+      child: AspectRatio(
+        aspectRatio: 1,
+        child: ClipRRect(
+          borderRadius: _buttonBorderRadius,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _onTap,
+              borderRadius: _buttonBorderRadius,
+              child: _playing
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.asset(
+                          '$animationPath${widget.name}_base.png',
+                          fit: BoxFit.fill,
+                        ),
+                        AnimatedBuilder(
+                          animation: _animation,
+                          child: Image.asset(
+                            '$animationPath${widget.name}_icon.png',
+                            fit: BoxFit.fill,
+                            gaplessPlayback: true,
+                          ),
+                          builder: (_, icon) => MenuIconAnimation(
+                            name: widget.name,
+                            progress: _animation.value,
+                            icon: icon!,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Image.asset(widget.imagePath, fit: BoxFit.fill),
+            ),
+          ),
         ),
       ),
     );

@@ -130,22 +130,28 @@ class MainMenu extends StatelessWidget {
                             AnimatedImageButton(
                               name: 'training',
                               imagePath: '${imagePath}exercise.png',
-                              onPressed: globalVisualController
-                                  .trainingButtonPressed,
+                              onPressed: () {
+                                globalVisualController
+                                    .trainingButtonPressed(context);
+                              },
                             ),
 
                             AnimatedImageButton(
                               name: 'nutrition',
                               imagePath: '${imagePath}nutrition.png',
-                              onPressed: globalVisualController
-                                  .nutritionButtonPressed,
+                              onPressed: () {
+                                globalVisualController
+                                    .nutritionButtonPressed();
+                              },
                             ),
 
                             AnimatedImageButton(
                               name: 'progress',
                               imagePath: '${imagePath}progress.png',
-                              onPressed: globalVisualController
-                                  .progressButtonPressed,
+                              onPressed: () {
+                                globalVisualController
+                                    .progressButtonPressed();
+                              },
                             ),
 
                             AnimatedImageButton(
