@@ -14,7 +14,7 @@ class MainMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xD7DCE2),
+      backgroundColor: Color(0x00d7dce2),
 
       body: SafeArea(
         child: ScrollConfiguration(

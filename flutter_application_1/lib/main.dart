@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'visuals/mainMenuVisuals/mainMenu.dart';
-import 'logic/food/nutritionLogic.dart';
 
 
 
