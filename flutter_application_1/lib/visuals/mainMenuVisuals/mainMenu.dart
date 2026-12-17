@@ -1,6 +1,4 @@
-
 import 'package:material_ui/material_ui.dart';
-import '../../logic/globalVisualLogic.dart';
 import '../../logic/visualController.dart';
 import '../customWidgets/animations/animatedButton.dart';
 
@@ -49,7 +47,7 @@ class MainMenu extends StatelessWidget {
 
                             onSelected: (choice) {
                               if (choice == 'settings') {
-                                globalVisualController
+                                VisualController
                                     .settingsButtonPressed(context);
                               }
 
@@ -141,8 +139,8 @@ class MainMenu extends StatelessWidget {
                               name: 'nutrition',
                               imagePath: '${imagePath}nutrition.png',
                               onPressed: () {
-                                globalVisualController
-                                    .nutritionButtonPressed();
+                                VisualController
+                                    .nutritionButtonPressed(context);
                               },
                             ),
 
@@ -150,8 +148,8 @@ class MainMenu extends StatelessWidget {
                               name: 'progress',
                               imagePath: '${imagePath}progress.png',
                               onPressed: () {
-                                globalVisualController
-                                    .progressButtonPressed();
+                                VisualController
+                                    .progressButtonPressed(context);
                               },
                             ),
 
@@ -159,7 +157,8 @@ class MainMenu extends StatelessWidget {
                               name: 'rewards',
                               imagePath: '${imagePath}rewards.png',
                               onPressed: () {
-                                debugPrint('Rewards pressed');
+                                VisualController
+                                    .rewardsButtonPressed(context);
                               },
                             ),
                           ],

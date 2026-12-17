@@ -24,13 +24,18 @@ final class VisualController {
     );
   }
 
-  static void progressButtonPressed() {
+  static void progressButtonPressed(BuildContext context) {
     print("Progress button pressed");
   }
 
-  static void galleryButtonPressed() {
+  static void galleryButtonPressed(BuildContext context) {
     print("Gallery button pressed");
   }
+
+  static void rewardsButtonPressed(BuildContext context) {
+    print("Rewards button pressed");
+  }
+  
   static void settingsButtonPressed(BuildContext context) {
     print("Settings button pressed");
     Navigator.push(

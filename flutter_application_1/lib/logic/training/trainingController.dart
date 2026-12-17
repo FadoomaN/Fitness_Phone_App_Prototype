@@ -23,6 +23,7 @@ class TrainingController {
   int sessionDuration = 0;
   String experienceLevel = '';
   List<String> availableEquipment = [];
+  List<String> favoriteExercises = [];
 
 
 

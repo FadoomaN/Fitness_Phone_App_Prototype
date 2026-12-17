@@ -1,22 +1,24 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../customWidgets/custom_widgets.dart';
+import './exerciseCard.dart';
+import '../../logic/API/exercise/workoutXService.dart';
+import '../../logic/API/exercise/exercise.dart';
 
 class WorkoutMain extends StatelessWidget {
   const WorkoutMain({super.key});
+
+  static const String apiKey =
+    String.fromEnvironment('WORKOUTX_KEY');
+
+  Future<List<Exercise>> get exercisesFuture =>
+      WorkoutXService(apiKey: apiKey).getExercises(limit: 10);
 
   static const Color backgroundColor = Color(0xFFF7F5F2);
 
   @override
   Widget build(BuildContext context) {
-    final exercises = [
-      'Bench Press',
-      'Squats',
-      'Deadlift',
-      'Pull Ups',
-      'Shoulder Press',
-      'Bicep Curls',
-    ];
+
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -119,21 +121,73 @@ class WorkoutMain extends StatelessWidget {
                       const SizedBox(height: 22),
 
                       // Exercise grid
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: exercises.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 18,
-                          childAspectRatio: 0.95,
-                        ),
-                        itemBuilder: (context, index) {
-                          return _exerciseCard(exercises[index]);
-                        },
-                      ),
+
+FutureBuilder<List<Exercise>>(
+  future: exercisesFuture,
+
+  builder: (context, snapshot) {
+    // Loading
+    if (snapshot.connectionState ==
+        ConnectionState.waiting) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    // Error
+    if (snapshot.hasError) {
+      return Center(
+        child: Text(
+          'Failed to load exercises:\n${snapshot.error}',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
+    final exercises = snapshot.data ?? [];
+
+    if (exercises.isEmpty) {
+      return const Center(
+        child: Text('No exercises found'),
+      );
+    }
+
+    // Exercise cards
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+
+                          itemCount: exercises.length,
+
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 14,
+                            mainAxisSpacing: 18,
+                            childAspectRatio: 0.95,
+                          ),
+
+                          itemBuilder: (context, index) {
+                            final exercise = exercises[index];
+
+                            return ExerciseCard(
+                              name: exercise.name,
+                              imageUrl: exercise.imageUrl,
+
+                              onTap: () {
+                                debugPrint(
+                                  'Selected exercise: ${exercise.name}',
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                    ),
+
 
                       const SizedBox(height: 24),
                     ],

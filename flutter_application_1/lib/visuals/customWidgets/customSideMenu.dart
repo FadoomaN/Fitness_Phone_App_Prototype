@@ -40,8 +40,9 @@ class SideMenu extends StatelessWidget {
               title: const Text('Back to Main Menu'),
               onTap: () {
                 Navigator.pop(context); // Stänger menyn
-
+                Navigator.pop(context);
                 // Navigation till Main Menu
+                
                 // kopplas in via visualController.dart
               },
             ),

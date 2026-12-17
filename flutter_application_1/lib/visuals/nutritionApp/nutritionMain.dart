@@ -1,6 +1,7 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../customWidgets/custom_widgets.dart';
+import 'recipeCard.dart';
 
 class NutritionMain extends StatelessWidget {
   const NutritionMain({super.key});
@@ -130,7 +131,12 @@ class NutritionMain extends StatelessWidget {
                           childAspectRatio: 0.95,
                         ),
                         itemBuilder: (context, index) {
-                          return _mealCard(meals[index]);
+                          return RecipeCard(
+                            name: meals[index],
+                            onTap: () {
+                              debugPrint('${meals[index]} pressed');
+                            },
+                          );
                         },
                       ),
 
