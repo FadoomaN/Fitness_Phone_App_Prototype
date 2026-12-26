@@ -38,7 +38,7 @@ class ExerciseCard extends StatelessWidget {
               ),
             ),
 
-            Container(
+            Container (
               width: double.infinity,
               padding: const EdgeInsets.symmetric(
                 vertical: 12,
