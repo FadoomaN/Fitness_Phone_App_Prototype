@@ -1,46 +1,37 @@
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 
+class network {
 
-
-
-class netwrk {
-
-
-
+  bool isConnected = false;
 
   Future<bool> checkNetworkConnection() async {
 
-    bool isConnected = false;
-    var connectivityResult = await (Connectivity().checkConnectivity());
-    
-    
-    if (connectivityResult == ConnectivityResult.mobile) {
+
+    final connectivityResult = await Connectivity().checkConnectivity();
+
+    if (connectivityResult.contains(ConnectivityResult.mobile)) {
       print("Mobile data connection");
-      bool isConnected = true;
-      return isConnected;
+      isConnected = true;
     }
-    
-    else if (connectivityResult == ConnectivityResult.wifi) {
+
+    else if (connectivityResult.contains(ConnectivityResult.wifi)) {
       print("WiFi connection");
-      bool isConnected = true;
-      return isConnected;
+      isConnected = true;
     }
-    
+
+    else if (connectivityResult.contains(ConnectivityResult.ethernet)) {
+      print("Ethernet connection");
+      isConnected = true;
+    }
+
     else {
-      print("No internet connection");
-      bool isConnected = false;
+      print("No network connection");
+      isConnected = false;
     }
 
-    await Future.delayed(Duration(seconds: 5));
-    
     return isConnected;
-
-
   }
-
-
-
-
 
 
 

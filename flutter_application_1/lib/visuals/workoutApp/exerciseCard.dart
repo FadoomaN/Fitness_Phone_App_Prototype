@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 class ExerciseCard extends StatelessWidget {
@@ -26,19 +25,18 @@ class ExerciseCard extends StatelessWidget {
             Expanded(
               child: SizedBox(
                 width: double.infinity,
-                child: imageUrl != null &&
-                        imageUrl!.isNotEmpty
+                child: imageUrl != null && imageUrl!.isNotEmpty
                     ? Image.network(
                         imageUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
+                        errorBuilder: (_, __, ___) =>
                             _placeholder(),
                       )
                     : _placeholder(),
               ),
             ),
 
-            Container (
+            Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(
                 vertical: 12,
