@@ -209,7 +209,7 @@ class _WorkoutMainState extends State<WorkoutMain> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Failed to load exercises.\\n$loadError',
+              'Failed to load exercises.\n$loadError',
               textAlign: TextAlign.center,
             ),
           ),
