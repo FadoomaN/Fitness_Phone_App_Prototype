@@ -1,0 +1,88 @@
+# Codemagic configuration for FadoomaN/Fitness_Phone_App_Prototype
+# IMPORTANT: This file belongs at the REPOSITORY ROOT, next to flutter_application_1/.
+# No API credentials should be committed to GitHub.
+workflows:
+  ios-build-check:
+    name: iOS - check compilation (not installable)
+    working_directory: flutter_application_1
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Fetch Flutter dependencies
+        script: flutter pub get
+      - name: Compile iOS without code signing
+        script: flutter build ios --release --no-codesign
+    artifacts:
+      - build/ios/iphoneos/Runner.app/**
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-testflight:
+    name: iOS - signed TestFlight build
+    working_directory: flutter_application_1
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    # Replace with the name of the Apple Developer Portal integration
+    # configured in Codemagic (Apple Developer membership required).
+    integrations:
+      app_store_connect: REPLACE_WITH_YOUR_APPLE_KEY_NAME
+    environment:
+      groups:
+        - api_credentials
+      # Register this unique bundle identifier with Apple first.
+      # Update BOTH occurrences below to the same value.
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.replace.this.fitnessprototype
+      vars:
+        IOS_BUNDLE_ID: com.replace.this.fitnessprototype
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Fetch Flutter dependencies
+        script: flutter pub get
+      - name: Set iOS bundle identifier on the build machine
+        script: |
+          sed -i '' "s/com.example.flutterApplication1/${IOS_BUNDLE_ID}/g" ios/Runner.xcodeproj/project.pbxproj
+      - name: Apply iOS signing profiles
+        script: xcode-project use-profiles
+      - name: Install CocoaPods dependencies if present
+        script: |
+          if [ -f ios/Podfile ]; then
+            (cd ios && pod install)
+          fi
+      - name: Prepare temporary Dart defines from Codemagic secrets
+        script: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+
+          keys = (
+              'WORKOUTX_KEY',
+              'FATSECRET_CONSUMER_KEY',
+              'FATSECRET_CONSUMER_SECRET',
+          )
+          missing = [key for key in keys if not os.environ.get(key)]
+          if missing:
+              sys.exit('Missing Codemagic environment variables: ' + ', '.join(missing))
+          with open('API_config.json', 'w', encoding='utf-8') as config:
+              json.dump({key: os.environ[key] for key in keys}, config)
+          PY
+      - name: Build signed IPA
+        script: |
+          flutter build ipa --release \
+            --build-number="$PROJECT_BUILD_NUMBER" \
+            --dart-define-from-file=API_config.json \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      # Uploads to App Store Connect / TestFlight. It does NOT publish to App Store.
+      app_store_connect:
+        auth: integration
