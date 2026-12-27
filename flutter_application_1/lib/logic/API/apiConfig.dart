@@ -7,4 +7,4 @@ const selectedNutritionApi = NutritionApi.mealDB;
 
 const workoutXKey = String.fromEnvironment('WORKOUTX_KEY');
 // TheMealDB's public key '1' is for development/testing only.
-const mealDBKey = String.fromEnvironment('MEALDB_KEY', defaultValue: '1');
+const mealDBKey = String.fromEnvironment('MEALDB_KEY');
