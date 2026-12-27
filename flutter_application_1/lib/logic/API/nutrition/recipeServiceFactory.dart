@@ -1,7 +1,5 @@
-
 import '../apiConfig.dart';
 import '../shared/cachedService.dart';
-
 import 'recipe.dart';
 import 'recipeService.dart';
 import 'mealDBService.dart';
@@ -16,22 +14,17 @@ class RecipeServiceFactory {
     switch (selectedNutritionApi) {
       case NutritionApi.mealDB:
         return MealDBService(apiKey: mealDBKey);
-
       case NutritionApi.ownApi:
-        throw UnimplementedError(
-          'Own nutrition API is not implemented yet.',
-        );
+        throw UnimplementedError('Own nutrition API is not implemented yet.');
     }
   }
 
-  static Future<List<Recipe>> getRecipes() {
+  static Future<List<Recipe>> getRecipes({int page = 0}) {
     return _cache.get(
-      'recipes',
-      () => instance.getRecipes(),
+      'recipes:$page',
+      () => instance.getRecipes(page: page),
     );
   }
 
-  static void clearCache() {
-    _cache.clearCache();
-  }
+  static void clearCache() => _cache.clearCache();
 }

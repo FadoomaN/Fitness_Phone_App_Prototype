@@ -16,14 +16,43 @@ class WorkoutMain extends StatefulWidget {
 
 class _WorkoutMainState extends State<WorkoutMain> {
   static const Color backgroundColor = Color(0xFFF7F5F2);
-
-  late final Future<List<Exercise>> exercisesFuture;
+  static const int pageSize = 10;
+  final List<Exercise> exercises = [];
+  int offset = 0;
+  bool isLoading = false;
+  bool hasMore = true;
+  String? loadError;
 
   @override
   void initState() {
     super.initState();
+    loadMoreExercises();
+  }
 
-    exercisesFuture = ExerciseServiceFactory.getExercises(limit: 10);
+  Future<void> loadMoreExercises() async {
+    if (isLoading || !hasMore) return;
+    setState(() {
+      isLoading = true;
+      loadError = null;
+    });
+    try {
+      final next = await ExerciseServiceFactory.getExercises(
+        limit: pageSize,
+        offset: offset,
+      );
+      if (!mounted) return;
+      setState(() {
+        final ids = exercises.map((e) => e.id).toSet();
+        exercises.addAll(next.where((e) => ids.add(e.id)));
+        offset += next.length;
+        if (next.length < pageSize) hasMore = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => loadError = error.toString());
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
   }
 
   @override
@@ -128,80 +157,9 @@ class _WorkoutMainState extends State<WorkoutMain> {
 
                       const SizedBox(height: 22),
 
-                      // Exercise grid from WorkoutX API
-                      FutureBuilder<List<Exercise>>(
-                        future: exercisesFuture,
-                        builder: (context, snapshot) {
-                          // Loading
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(32),
-                                child: CircularProgressIndicator(),
-                              ),
-                            );
-                          }
-
-                          // Error
-                          if (snapshot.hasError) {
-                            return Center(
-                              child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Text(
-                                  'Failed to load exercises:\n'
-                                  '${snapshot.error}',
-                                  textAlign: TextAlign.center,
-                                ),
-                              ),
-                            );
-                          }
-
-                          final exercises = snapshot.data ?? <Exercise>[];
-
-                          // Empty result
-                          if (exercises.isEmpty) {
-                            return const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text('No exercises found'),
-                              ),
-                            );
-                          }
-
-                          // Exercise cards
-                          return GridView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: exercises.length,
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 14,
-                                  mainAxisSpacing: 18,
-                                  childAspectRatio: 0.95,
-                                ),
-                            itemBuilder: (context, index) {
-                              final exercise = exercises[index];
-
-                              return ExerciseCard(
-                                name: exercise.name,
-                                imageUrl: exercise.imageUrl,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          ExerciseDetails(exercise: exercise),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
-                          );
-                        },
-                      ),
-
+                      // Cached pages stay visible as more exercises load
+                      _buildExercises(),
+                      
                       const SizedBox(height: 24),
                     ],
                   ),
@@ -211,6 +169,61 @@ class _WorkoutMainState extends State<WorkoutMain> {
           },
         ),
       ),
+    );
+  }
+
+  Widget _buildExercises() {
+    return Column(
+      children: [
+        if (exercises.isNotEmpty)
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: exercises.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 18,
+              childAspectRatio: 0.95,
+            ),
+            itemBuilder: (context, index) {
+              final exercise = exercises[index];
+              return ExerciseCard(
+                name: exercise.name,
+                imageUrl: exercise.imageUrl,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ExerciseDetails(exercise: exercise),
+                  ),
+                ),
+              );
+            },
+          ),
+        if (exercises.isEmpty && !isLoading && loadError == null)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('No exercises found'),
+          ),
+        if (loadError != null)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Failed to load exercises.\n$loadError',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        if (hasMore || isLoading)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: loadMoreExercises,
+                    child: Text(loadError == null ? 'Load More' : 'Retry'),
+                  ),
+          ),
+      ],
     );
   }
 
