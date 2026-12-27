@@ -16,8 +16,13 @@ class MealDBService implements RecipeService {
     if (page < 0 || page >= letters.length) return [];
 
     final letter = letters[page];
-    final url = Uri.parse(
-      'https://www.themealdb.com/api/json/v1/$apiKey/search.php?f=$letter',
+    // An explicitly empty MEALDB_KEY overrides String.fromEnvironment's default.
+    // Fall back to the public development key to avoid a malformed URL.
+    final effectiveKey = apiKey.trim().isEmpty ? '1' : apiKey.trim();
+    final url = Uri.https(
+      'www.themealdb.com',
+      '/api/json/v1/$effectiveKey/search.php',
+      {'f': letter},
     );
     final response = await http.get(url).timeout(
       const Duration(seconds: 15),
@@ -25,10 +30,18 @@ class MealDBService implements RecipeService {
     if (response.statusCode != 200) {
       throw Exception('TheMealDB error: ${response.statusCode}');
     }
-    final Map<String, dynamic> data = jsonDecode(response.body);
-    final meals = (data['meals'] as List<dynamic>?) ?? [];
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Unexpected TheMealDB response format.');
+    }
+    final meals = decoded['meals'];
+    if (meals == null) return <Recipe>[];
+    if (meals is! List) {
+      throw const FormatException('Unexpected TheMealDB meals format.');
+    }
     return meals
-        .map((item) => Recipe.fromJson(item as Map<String, dynamic>))
+        .whereType<Map<String, dynamic>>()
+        .map(Recipe.fromJson)
         .toList();
   }
 }
