@@ -239,9 +239,9 @@ class _NutritionMainState extends State<NutritionMain> {
                   ),
                 const SizedBox(height: 12),
                 if (recipe.category != null)
-                  Text('Category: \${recipe.category}'),
+                  Text('Category: ${recipe.category}'),
                 if (recipe.area != null)
-                  Text('Cuisine: \${recipe.area}'),
+                  Text('Cuisine: ${recipe.area}'),
                 const SizedBox(height: 16),
                 const Text(
                   'Ingredients',
