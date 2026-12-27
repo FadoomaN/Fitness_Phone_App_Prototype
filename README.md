@@ -79,8 +79,20 @@ Use a Flutter SDK with a Dart version compatible with the project's `pubspec.yam
 git clone https://github.com/FadoomaN/Fitness_Phone_App_Prototype.git
 cd Fitness_Phone_App_Prototype/flutter_application_1
 flutter pub get
-flutter run
 ```
+
+For the exercise API, create a local config file and add your WorkoutX key as `WORKOUTX_KEY`:
+
+```powershell
+Copy-Item api_config.example.json api_config.json
+# Edit api_config.json and enter your key.
+cd ..
+.\run.bat
+```
+
+Keep `api_config.json` local; Git ignores it. The script supplies the API config to Flutter, so the key does not need to be typed into the command. Build an Android APK with `.\build.bat apk --release`.
+
+API keys embedded in a Flutter client can be extracted from the built app. This local config keeps the key out of source control, but a production app should call the provider through a backend that holds the key. Do not use this client-side key setup for a public release.
 
 The current public version is a minimal scaffold rather than a usable fitness application. The build has not been independently verified.
 

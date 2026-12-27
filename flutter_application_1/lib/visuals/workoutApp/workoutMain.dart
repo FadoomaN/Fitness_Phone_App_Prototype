@@ -1,11 +1,10 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../customWidgets/custom_widgets.dart';
 import 'exerciseCard.dart';
 import 'exerciseDetails.dart';
 
-import '../../logic/API/exercise/workoutXService.dart';
+import '../../logic/API/exercise/exerciseServiceFactory.dart';
 import '../../logic/API/exercise/exercise.dart';
 
 class WorkoutMain extends StatefulWidget {
@@ -16,23 +15,15 @@ class WorkoutMain extends StatefulWidget {
 }
 
 class _WorkoutMainState extends State<WorkoutMain> {
-  static const String apiKey =
-      String.fromEnvironment('WORKOUTX_KEY');
-
   static const Color backgroundColor = Color(0xFFF7F5F2);
 
-  late final WorkoutXService exerciseService;
   late final Future<List<Exercise>> exercisesFuture;
 
   @override
   void initState() {
     super.initState();
 
-    exerciseService = WorkoutXService(apiKey: apiKey);
-
-    exercisesFuture = exerciseService.getExercises(
-      limit: 10,
-    );
+    exercisesFuture = ExerciseServiceFactory.instance.getExercises(limit: 10);
   }
 
   @override
@@ -45,26 +36,10 @@ class _WorkoutMainState extends State<WorkoutMain> {
       drawer: SideMenu(
         title: 'Training',
         menuItems: [
-          _menuItem(
-            context,
-            Icons.fitness_center,
-            'Workouts',
-          ),
-          _menuItem(
-            context,
-            Icons.favorite_border,
-            'Favorites',
-          ),
-          _menuItem(
-            context,
-            Icons.calendar_month,
-            'My Planner',
-          ),
-          _menuItem(
-            context,
-            Icons.history,
-            'History',
-          ),
+          _menuItem(context, Icons.fitness_center, 'Workouts'),
+          _menuItem(context, Icons.favorite_border, 'Favorites'),
+          _menuItem(context, Icons.calendar_month, 'My Planner'),
+          _menuItem(context, Icons.history, 'History'),
         ],
       ),
 
@@ -81,18 +56,12 @@ class _WorkoutMainState extends State<WorkoutMain> {
                     vertical: 12,
                   ),
                   child: Row(
-                    mainAxisAlignment:
-                        MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: const Icon(
-                          Icons.menu,
-                          size: 30,
-                        ),
+                        icon: const Icon(Icons.menu, size: 30),
                         onPressed: () {
-                          Scaffold.of(
-                            scaffoldContext,
-                          ).openDrawer();
+                          Scaffold.of(scaffoldContext).openDrawer();
                         },
                       ),
 
@@ -112,24 +81,18 @@ class _WorkoutMainState extends State<WorkoutMain> {
                 // Scrollable content
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
                     children: [
                       // Today's Pick
                       Container(
                         height: 170,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius:
-                              BorderRadius.circular(26),
-                          border: Border.all(
-                            color: const Color(0xFFE5E1DA),
-                          ),
+                          borderRadius: BorderRadius.circular(26),
+                          border: Border.all(color: const Color(0xFFE5E1DA)),
                         ),
                         child: const Column(
-                          mainAxisAlignment:
-                              MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Spacer(),
 
@@ -144,33 +107,17 @@ class _WorkoutMainState extends State<WorkoutMain> {
                             Spacer(),
 
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
-                                  Icons.circle,
-                                  size: 9,
-                                ),
+                                Icon(Icons.circle, size: 9),
                                 SizedBox(width: 7),
-                                Icon(
-                                  Icons.circle_outlined,
-                                  size: 9,
-                                ),
+                                Icon(Icons.circle_outlined, size: 9),
                                 SizedBox(width: 7),
-                                Icon(
-                                  Icons.circle_outlined,
-                                  size: 9,
-                                ),
+                                Icon(Icons.circle_outlined, size: 9),
                                 SizedBox(width: 7),
-                                Icon(
-                                  Icons.circle_outlined,
-                                  size: 9,
-                                ),
+                                Icon(Icons.circle_outlined, size: 9),
                                 SizedBox(width: 7),
-                                Icon(
-                                  Icons.circle_outlined,
-                                  size: 9,
-                                ),
+                                Icon(Icons.circle_outlined, size: 9),
                               ],
                             ),
 
@@ -210,17 +157,14 @@ class _WorkoutMainState extends State<WorkoutMain> {
                             );
                           }
 
-                          final exercises =
-                              snapshot.data ?? <Exercise>[];
+                          final exercises = snapshot.data ?? <Exercise>[];
 
                           // Empty result
                           if (exercises.isEmpty) {
                             return const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
-                                child: Text(
-                                  'No exercises found',
-                                ),
+                                child: Text('No exercises found'),
                               ),
                             );
                           }
@@ -228,19 +172,17 @@ class _WorkoutMainState extends State<WorkoutMain> {
                           // Exercise cards
                           return GridView.builder(
                             shrinkWrap: true,
-                            physics:
-                                const NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount: exercises.length,
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 18,
-                              childAspectRatio: 0.95,
-                            ),
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 14,
+                                  mainAxisSpacing: 18,
+                                  childAspectRatio: 0.95,
+                                ),
                             itemBuilder: (context, index) {
-                              final exercise =
-                                  exercises[index];
+                              final exercise = exercises[index];
 
                               return ExerciseCard(
                                 name: exercise.name,
@@ -250,9 +192,7 @@ class _WorkoutMainState extends State<WorkoutMain> {
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) =>
-                                          ExerciseDetails(
-                                        exercise: exercise,
-                                      ),
+                                          ExerciseDetails(exercise: exercise),
                                     ),
                                   );
                                 },
@@ -275,11 +215,7 @@ class _WorkoutMainState extends State<WorkoutMain> {
   }
 
   // Reusable navigation item
-  Widget _menuItem(
-    BuildContext context,
-    IconData icon,
-    String title,
-  ) {
+  Widget _menuItem(BuildContext context, IconData icon, String title) {
     return ListTile(
       leading: Icon(icon),
       title: Text(title),

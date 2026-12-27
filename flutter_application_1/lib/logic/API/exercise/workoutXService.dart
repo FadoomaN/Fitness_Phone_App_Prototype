@@ -1,5 +1,5 @@
-
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 import 'exercise.dart';
@@ -10,35 +10,25 @@ class WorkoutXService implements ExerciseService {
 
   WorkoutXService({required this.apiKey});
 
-  static const String baseUrl =
-      'https://api.workoutxapp.com/v2';
+  static const String baseUrl = 'https://api.workoutxapp.com/v2';
 
   // Memory cache: stores fetched exercise pages
   final Map<String, Future<List<Exercise>>> _cache = {};
 
   @override
-  Future<List<Exercise>> getExercises({
-    int limit = 10,
-    int offset = 0,
-  }) {
+  Future<List<Exercise>> getExercises({int limit = 10, int offset = 0}) {
     final cacheKey = '$limit:$offset';
 
     // Return cached data if already fetched
-    return _cache.putIfAbsent(
-      cacheKey,
-      () async {
-        try {
-          return await _fetchExercises(
-            limit: limit,
-            offset: offset,
-          );
-        } catch (_) {
-          // Remove failed requests from cache
-          _cache.remove(cacheKey);
-          rethrow;
-        }
-      },
-    );
+    return _cache.putIfAbsent(cacheKey, () async {
+      try {
+        return await _fetchExercises(limit: limit, offset: offset);
+      } catch (_) {
+        // Remove failed requests from cache
+        _cache.remove(cacheKey);
+        rethrow;
+      }
+    });
   }
 
   // Fetch exercises from WorkoutX API
@@ -46,36 +36,30 @@ class WorkoutXService implements ExerciseService {
     required int limit,
     required int offset,
   }) async {
-    final url = Uri.parse(
-      '$baseUrl/exercises?limit=$limit&offset=$offset',
-    );
-
-    final response = await http.get(
-      url,
-      headers: {
-        'X-WorkoutX-Key': apiKey,
-      },
-    );
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        'WorkoutX error: ${response.statusCode}',
+    if (apiKey.trim().isEmpty) {
+      throw StateError(
+        'Missing WORKOUTX_KEY. Set it in flutter_application_1/api_config.json.',
       );
     }
 
-    final Map<String, dynamic> json =
-        jsonDecode(response.body);
+    final url = Uri.parse('$baseUrl/exercises?limit=$limit&offset=$offset');
+
+    final response = await http.get(url, headers: {'X-WorkoutX-Key': apiKey});
+
+    if (response.statusCode != 200) {
+      throw Exception('WorkoutX error: ${response.statusCode}');
+    }
+
+    final Map<String, dynamic> json = jsonDecode(response.body);
 
     final List<dynamic> results = json['results'];
 
     return results.map((item) {
       final data = item as Map<String, dynamic>;
 
-      final media =
-          data['media'] as Map<String, dynamic>?;
+      final media = data['media'] as Map<String, dynamic>?;
 
-      final instructions =
-          data['instructions'] as List?;
+      final instructions = data['instructions'] as List?;
 
       return Exercise(
         id: data['id'].toString(),

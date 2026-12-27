@@ -1,0 +1,17 @@
+
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Fitness App (Edge)",
+      "type": "dart",
+      "request": "launch",
+      "program": "flutter_application_1/lib/main.dart",
+      "cwd": "${workspaceFolder}/flutter_application_1",
+      "deviceId": "edge",
+      "toolArgs": [
+        "--dart-define-from-file=api_config.json"
+      ]
+    }
+  ]
+}
