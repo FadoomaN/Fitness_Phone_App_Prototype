@@ -2,23 +2,59 @@
 import 'package:material_ui/material_ui.dart';
 import '../customWidgets/custom_widgets.dart';
 import 'recipeCard.dart';
+import '../../logic/API/nutrition/recipeServiceFactory.dart';
+import '../../logic/API/nutrition/recipe.dart';
 
-class NutritionMain extends StatelessWidget {
+class NutritionMain extends StatefulWidget {
   const NutritionMain({super.key});
 
+  @override
+  State<NutritionMain> createState() => _NutritionMainState();
+}
+
+class _NutritionMainState extends State<NutritionMain> {
   static const Color backgroundColor = Color(0xFFF7F5F2);
+  static const int totalPages = 26;
+
+  final List<Recipe> recipes = [];
+  int page = 0;
+  bool isLoading = false;
+  bool hasMore = true;
+  String? loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    loadMoreRecipes();
+  }
+
+  Future<void> loadMoreRecipes() async {
+    if (isLoading || !hasMore) return;
+
+    setState(() {
+      isLoading = true;
+      loadError = null;
+    });
+
+    try {
+      final next = await RecipeServiceFactory.getRecipes(page: page);
+      if (!mounted) return;
+      setState(() {
+        final ids = recipes.map((r) => r.id).toSet();
+        recipes.addAll(next.where((r) => ids.add(r.id)));
+        page++;
+        hasMore = page < totalPages;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => loadError = error.toString());
+    } finally {
+      if (mounted) setState(() => isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final meals = [
-      'Chicken & Rice',
-      'Eggs & Toast',
-      'Beef & Potatoes',
-      'Tuna Pasta',
-      'Greek Yogurt',
-      'Salmon & Rice',
-    ];
-
     return Scaffold(
       backgroundColor: backgroundColor,
       drawerScrimColor: Colors.black54,
@@ -118,27 +154,8 @@ class NutritionMain extends StatelessWidget {
 
                       const SizedBox(height: 22),
 
-                      // Meal grid
-                      GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: meals.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 18,
-                          childAspectRatio: 0.95,
-                        ),
-                        itemBuilder: (context, index) {
-                          return RecipeCard(
-                            name: meals[index],
-                            onTap: () {
-                              debugPrint('${meals[index]} pressed');
-                            },
-                          );
-                        },
-                      ),
+                      // Recipes from TheMealDB
+                      _buildRecipes(),
 
                       const SizedBox(height: 24),
                     ],
@@ -148,6 +165,105 @@ class NutritionMain extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildRecipes() {
+    return Column(
+      children: [
+        if (recipes.isNotEmpty)
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: recipes.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 18,
+              childAspectRatio: 0.95,
+            ),
+            itemBuilder: (context, index) {
+              final recipe = recipes[index];
+              return RecipeCard(
+                name: recipe.name,
+                imageUrl: recipe.imageUrl,
+                onTap: () => _showRecipeDetails(context, recipe),
+              );
+            },
+          ),
+        if (recipes.isEmpty && !isLoading && loadError == null)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('No recipes found'),
+          ),
+        if (loadError != null)
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Failed to load recipes.\n$loadError',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        if (hasMore || isLoading)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: isLoading
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: loadMoreRecipes,
+                    child: Text(loadError == null ? 'Load More' : 'Retry'),
+                  ),
+          ),
+      ],
+    );
+  }
+
+  void _showRecipeDetails(BuildContext context, Recipe recipe) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(recipe.name),
+        content: SizedBox(
+          width: 400,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (recipe.imageUrl?.isNotEmpty ?? false)
+                  Image.network(
+                    recipe.imageUrl!,
+                    errorBuilder: (_, _, _) =>
+                        const Icon(Icons.restaurant),
+                  ),
+                const SizedBox(height: 12),
+                if (recipe.category != null)
+                  Text('Category: \${recipe.category}'),
+                if (recipe.area != null)
+                  Text('Cuisine: \${recipe.area}'),
+                const SizedBox(height: 16),
+                const Text(
+                  'Ingredients',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                ...recipe.ingredients.map((item) => Text('• $item')),
+                const SizedBox(height: 16),
+                const Text(
+                  'Instructions',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(recipe.instructions ?? 'No instructions available.'),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }
@@ -167,53 +283,4 @@ class NutritionMain extends StatelessWidget {
     );
   }
 
-  Widget _mealCard(String title) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFFE5E1DA),
-        ),
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: Icon(
-                Icons.restaurant,
-                size: 42,
-                color: const Color(0xFF52685D),
-              ),
-            ),
-          ),
-
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              vertical: 12,
-              horizontal: 6,
-            ),
-            decoration: const BoxDecoration(
-              color: Color(0xFFF0EAE3),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(21),
-                bottomRight: Radius.circular(21),
-              ),
-            ),
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
