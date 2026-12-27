@@ -15,7 +15,7 @@ class NutritionMain extends StatefulWidget {
 
 class _NutritionMainState extends State<NutritionMain> {
   static const Color backgroundColor = Color(0xFFF7F5F2);
-  static const int totalPages = 26;
+  static const int totalPages = 10;
 
   final List<Recipe> recipes = [];
   int page = 0;
@@ -29,30 +29,49 @@ class _NutritionMainState extends State<NutritionMain> {
     loadMoreRecipes();
   }
 
-  Future<void> loadMoreRecipes() async {
-    if (isLoading || !hasMore) return;
+  
+Future<void> loadMoreRecipes() async {
+  if (isLoading || !hasMore) return;
+
+  setState(() {
+    isLoading = true;
+    loadError = null;
+  });
+
+  try {
+    final next = await RecipeServiceFactory.getRecipes(
+      page: page,
+    );
+
+    if (!mounted) return;
 
     setState(() {
-      isLoading = true;
-      loadError = null;
-    });
+      final ids = recipes.map((r) => r.id).toSet();
 
-    try {
-      final next = await RecipeServiceFactory.getRecipes(page: page);
-      if (!mounted) return;
+      recipes.addAll(
+        next.where((recipe) => ids.add(recipe.id)),
+      );
+
+      // Next API page.
+      page++;
+
+      // FatSecret returns at most 10 per request.
+      hasMore = next.length == totalPages;
+    });
+  } catch (error) {
+    if (!mounted) return;
+
+    setState(() {
+      loadError = error.toString();
+    });
+  } finally {
+    if (mounted) {
       setState(() {
-        final ids = recipes.map((r) => r.id).toSet();
-        recipes.addAll(next.where((r) => ids.add(r.id)));
-        page++;
-        hasMore = page < totalPages;
+        isLoading = false;
       });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => loadError = error.toString());
-    } finally {
-      if (mounted) setState(() => isLoading = false);
     }
   }
+}
 
   @override
   Widget build(BuildContext context) {
