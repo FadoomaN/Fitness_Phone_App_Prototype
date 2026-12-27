@@ -1,28 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'visuals/mainMenuVisuals/mainMenu.dart';
-import 'logic/network.dart';
+import '../visuals/networkVisuals/networkLoadingScreen.dart';
 
-
-
-void main() async {
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
 
   print("App Starting");
-  print("Checking network connection...");
 
-  while(!await network().checkNetworkConnection()) {
-    print("No internet connection. Retrying in 5 seconds...");
-    await Future.delayed(Duration(seconds: 5));
-  }
-
-  print("Internet connection established.");
-
-  runApp(MaterialApp(
+  runApp(
+    MaterialApp(
       title: 'Workout App',
       theme: ThemeData(
-          primarySwatch: Colors.blue,
+        primarySwatch: Colors.blue,
       ),
-      home: MainMenu(),
-      ));
-
-
+      home: const NetworkLoading(),
+    ),
+  );
 }
