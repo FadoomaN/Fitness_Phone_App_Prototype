@@ -1,16 +1,16 @@
-
 import '../apiConfig.dart';
+import '../shared/cachedService.dart';
 
+import 'exercise.dart';
 import 'exerciseService.dart';
-import 'cachedExerciseService.dart';
 import 'workoutXService.dart';
 
 class ExerciseServiceFactory {
 
-  static final ExerciseService instance =
-      CachedExerciseService(
-        source: _createService(),
-      );
+  static final CachedService<List<Exercise>> _cache =
+      CachedService<List<Exercise>>();
+
+  static final ExerciseService instance = _createService();
 
   static ExerciseService _createService() {
     switch (selectedExerciseApi) {
@@ -25,5 +25,22 @@ class ExerciseServiceFactory {
           'Own API is not implemented yet.',
         );
     }
+  }
+
+  static Future<List<Exercise>> getExercises({
+    int limit = 10,
+    int offset = 0,
+  }) {
+    return _cache.get(
+      '$limit:$offset',
+      () => instance.getExercises(
+        limit: limit,
+        offset: offset,
+      ),
+    );
+  }
+
+  static void clearCache() {
+    _cache.clearCache();
   }
 }

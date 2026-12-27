@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 class RecipeCard extends StatelessWidget {
   final String name;
-  final String? imagePath;
+  final String? imageUrl;
   final VoidCallback? onTap;
 
   const RecipeCard({
     super.key,
     required this.name,
-    this.imagePath,
+    this.imageUrl,
     this.onTap,
   });
 
@@ -27,16 +27,19 @@ class RecipeCard extends StatelessWidget {
             Expanded(
               child: SizedBox(
                 width: double.infinity,
-                child: imagePath != null
-                    ? Image.asset(
-                        imagePath!,
+                child: imageUrl != null && imageUrl!.isNotEmpty
+                    ? Image.network(
+                        imageUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            const Icon(
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Center(
+                            child: Icon(
                               Icons.restaurant,
                               size: 44,
                               color: Color(0xFF52685D),
                             ),
+                          );
+                        },
                       )
                     : const Center(
                         child: Icon(

@@ -23,7 +23,7 @@ class _WorkoutMainState extends State<WorkoutMain> {
   void initState() {
     super.initState();
 
-    exercisesFuture = ExerciseServiceFactory.instance.getExercises(limit: 10);
+    exercisesFuture = ExerciseServiceFactory.getExercises(limit: 10);
   }
 
   @override
