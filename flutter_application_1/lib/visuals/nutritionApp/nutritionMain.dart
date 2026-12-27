@@ -15,7 +15,7 @@ class NutritionMain extends StatefulWidget {
 
 class _NutritionMainState extends State<NutritionMain> {
   static const Color backgroundColor = Color(0xFFF7F5F2);
-  static const int totalPages = 10;
+  static const int pageSize = 10;
 
   final List<Recipe> recipes = [];
   int page = 0;
@@ -56,7 +56,7 @@ Future<void> loadMoreRecipes() async {
       page++;
 
       // FatSecret returns at most 10 per request.
-      hasMore = next.length == totalPages;
+      hasMore = next.length == pageSize;
     });
   } catch (error) {
     if (!mounted) return;
