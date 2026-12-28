@@ -141,6 +141,11 @@ class FatSecretService implements RecipeService {
       throw ArgumentError('Page cannot be negative');
     }
 
+
+    print('pageNumber = $page');
+    print('pageSize = $pageSize');
+
+
     final data = await _request({
       'method': 'recipes.search.v3',
       'format': 'json',
